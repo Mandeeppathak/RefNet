@@ -17,9 +17,14 @@ from backend.api.auth_routes import router as auth_router
 
 app = FastAPI(title="RefNet API", version="1.0")
 
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -47,6 +52,11 @@ class ToggleJDRequest(BaseModel):
 @app.get("/")
 def root():
     return {"message": "RefNet API is running"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "service": "refnet-api"}
 
 
 @app.get("/admin/scrape")

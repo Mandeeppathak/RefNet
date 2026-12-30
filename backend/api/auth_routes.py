@@ -1,9 +1,8 @@
 # backend/api/auth_routes.py
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from uuid import uuid4
-from fastapi import APIRouter, Depends, HTTPException, status
 
 from backend.core.database import get_db, User
 from backend.core.auth import hash_password, verify_password, create_access_token
@@ -12,9 +11,9 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 class RegisterRequest(BaseModel):
-    email: str
-    password: str
-    full_name: str
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(min_length=1, max_length=120)
     role: str  # "candidate" or "referrer"
 
 
